@@ -30,7 +30,7 @@
         </activity>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
-        <meta-data
+        <!-- <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
             <meta-data
@@ -38,7 +38,16 @@
       android:value="W8W-6R9-6K7Z" />
     <meta-data
       android:name="CLEVERTAP_TOKEN"
-      android:value="c26-0b0" />
+      android:value="c26-0b0" /> -->
+      <meta-data
+            android:name="flutterEmbedding"
+            android:value="2" />
+            <meta-data
+      android:name="CLEVERTAP_ACCOUNT_ID"
+      android:value="TEST-4W5-9RR-646Z" />
+    <meta-data
+      android:name="CLEVERTAP_TOKEN"
+      android:value="TEST-22c-504" />
         <service
             android:name="com.clevertap.android.sdk.pushnotification.fcm.FcmMessageListenerService"
             android:exported="true">

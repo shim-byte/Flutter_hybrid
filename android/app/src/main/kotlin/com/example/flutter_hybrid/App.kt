@@ -10,6 +10,7 @@ import com.clevertap.android.sdk.interfaces.NotificationHandler
 class App : CleverTapApplication() {
     override fun onCreate() {
         ActivityLifecycleCallback.register(this) //<--- Must call this before super.onCreate()
+        CleverTapCustomTemplates.registerCustomTemplates(this, "templates.json");
         super.onCreate()
         CleverTapAPI.setNotificationHandler(PushTemplateNotificationHandler() as NotificationHandler)
     }

@@ -1,0 +1,34 @@
+{
+  "TemplateName": {
+    "type": "template",
+    "arguments": {
+      "Argument1": {
+        "type": "string|number|boolean|file|action|object",
+        "value": "val"
+        },
+      "Argument2": {
+        "type": "object",
+        "value": {
+          "Nested1": {
+            "type": "string|number|boolean|object",
+            "value": "val"
+          },
+          "Nested2": {
+            "type": "string|number|boolean|object",
+            "value": "val"
+          }
+        }
+      }
+    }
+  },
+  "functionName": {
+    "type": "function",
+    "isVisual": true,
+    "arguments": {
+      "a": {
+      "type": "string|number|boolean|file|object",
+      "value": "val"
+      }
+    }
+  }
+}
