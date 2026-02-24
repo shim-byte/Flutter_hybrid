@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Subscription Expiry Notification</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* Base Styles */
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+        background: transparent;
+        overflow: hidden;
+        height: 100vh;
+        width: 100vw;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: fixed;
+        top: 0;
+        left: 0;
+      }
+
+      /* Popup Overlay - Transparent Background */
+      .popup-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        background: transparent;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 1000;
+        animation: fadeIn 0.3s ease-out;
+        padding: 20px;
+        overflow: hidden;
+      }
+
+      @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+      }
+
+      @keyframes fadeOut {
+        from { opacity: 1; }
+        to { opacity: 0; visibility: hidden; }
+      }
+
+      @keyframes slideUp {
+        from {
+          opacity: 0;
+          transform: translateY(20px) scale(0.95);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+
+      @keyframes slideDown {
+        from {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+        to {
+          opacity: 0;
+          transform: translateY(20px) scale(0.95);
+        }
+      }
+
+      @keyframes progressBarFill {
+        from { width: 100%; }
+        to { width: 0%; }
+      }
+
+      /* Popup Container - Professional Design */
+      .popup-container {
+        background: #ffffff;
+        border-radius: 16px;
+        overflow: hidden;
+        width: 100%;
+        max-width: 420px;
+        height: auto;
+        max-height: 90vh;
+        box-shadow: 
+          0 20px 40px rgba(0, 0, 0, 0.1),
+          0 0 0 1px rgba(0, 0, 0, 0.05);
+        animation: slideUp 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+        display: flex;
+        flex-direction: column;
+        position: relative;
+      }
+
+      .dismissing {
+        animation: slideDown 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+      }
+
+      .fade-out {
+        animation: fadeOut 0.3s ease-out forwards;
+      }
+
+      /* Close Button - Clean Design */
+      .close-btn {
+        position: absolute;
+        top: 16px;
+        right: 16px;
+        width: 32px;
+        height: 32px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        color: #64748b;
+        font-size: 16px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s ease;
+        z-index: 10;
+      }
+
+      .close-btn:hover {
+        background: #f1f5f9;
+        color: #475569;
+        border-color: #cbd5e1;
+      }
+
+      /* Progress Bar - Enhanced Visibility */
+      .progress-bar-container {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 4px;
+        background: #f1f5f9;
+        overflow: hidden;
+        z-index: 11;
+      }
+
+      .progress-bar {
+        height: 100%;
+        width: 100%;
+        background: linear-gradient(90deg, #ef4444 0%, #f97316 50%, #eab308 100%);
+        animation: progressBarFill var(--auto-dismiss-time, 6s) linear forwards;
+        position: relative;
+      }
+
+      /* Header Section */
+      .header-section {
+        background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+        padding: 24px 20px;
+        text-align: center;
+        position: relative;
+        flex-shrink: 0;
+      }
+
+      .icon-container {
+        width: 48px;
+        height: 48px;
+        margin: 0 auto 16px;
+        background: rgba(239, 68, 68, 0.1);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid rgba(239, 68, 68, 0.2);
+      }
+
+      .alert-icon {
+        width: 24px;
+        height: 24px;
+        color: #ef4444;
+      }
+
+      .title {
+        font-size: 20px;
+        font-weight: 600;
+        color: #ffffff;
+        margin-bottom: 4px;
+        letter-spacing: -0.025em;
+      }
+
+      .subtitle {
+        font-size: 14px;
+        font-weight: 400;
+        color: #cbd5e1;
+        opacity: 0.9;
+      }
+
+      /* Content Section */
+      .content-section {
+        padding: 32px 20px;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+        justify-content: center;
+        align-items: center;
+        overflow-y: auto;
+        max-height: calc(90vh - 120px);
+      }
+
+      /* QR Section */
+      .qr-section {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 16px;
+      }
+
+      .qr-code {
+        width: 160px;
+        height: 160px;
+        background: #ffffff;
+        border-radius: 12px;
+        border: 1px solid #e2e8f0;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+      }
+
+      .qr-code img {
+        width: 85%;
+        height: 85%;
+        object-fit: contain;
+        border-radius: 8px;
+      }
+
+      .qr-code:not(:has(img))::after {
+        content: "QR";
+        font-size: 18px;
+        font-weight: 600;
+        color: #94a3b8;
+      }
+
+      .scan-button {
+        background: #2563eb;
+        color: white;
+        border: none;
+        padding: 12px 24px;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        min-width: 120px;
+      }
+
+      .scan-button:hover {
+        background: #1d4ed8;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+      }
+
+      .scan-button:active {
+        transform: translateY(0);
+      }
+
+      /* Message Section */
+      .message-section {
+        text-align: center;
+        padding: 20px;
+        background: #f8fafc;
+        border-radius: 12px;
+        border: 1px solid #e2e8f0;
+        width: 100%;
+        max-width: 280px;
+      }
+
+      .subscription-text {
+        font-size: 16px;
+        color: #334155;
+        margin-bottom: 4px;
+        font-weight: 500;
+      }
+
+      .expiry-text {
+        font-size: 14px;
+        color: #64748b;
+        margin-bottom: 8px;
+      }
+
+      .days-remaining {
+        font-size: 32px;
+        font-weight: 700;
+        color: #dc2626;
+        letter-spacing: -0.025em;
+      }
+
+      /* Mobile Portrait */
+      @media (max-width: 480px) {
+        .popup-overlay {
+          padding: 16px;
+        }
+
+        .popup-container {
+          max-width: 360px;
+          max-height: 85vh;
+        }
+
+        .header-section {
+          padding: 20px 16px;
+        }
+
+        .title {
+          font-size: 18px;
+        }
+
+        .content-section {
+          padding: 24px 16px;
+          gap: 20px;
+          max-height: calc(85vh - 100px);
+        }
+
+        .qr-code {
+          width: 140px;
+          height: 140px;
+        }
+
+        .subscription-text {
+          font-size: 15px;
+        }
+
+        .days-remaining {
+          font-size: 28px;
+        }
+
+        .scan-button {
+          padding: 10px 20px;
+          font-size: 13px;
+        }
+      }
+
+      /* Tablet - side by side layout */
+      @media (min-width: 481px) and (max-width: 1023px) {
+        .popup-container {
+          max-width: 600px;
+          max-height: 75vh;
+        }
+
+        .header-section {
+          padding: 24px 32px;
+        }
+
+        .content-section {
+          padding: 32px;
+          flex-direction: row;
+          gap: 32px;
+          align-items: center;
+          justify-content: space-between;
+          max-height: calc(75vh - 120px);
+        }
+
+        .qr-section {
+          flex: 0 0 auto;
+        }
+
+        .qr-code {
+          width: 180px;
+          height: 180px;
+        }
+
+        .message-section {
+          flex: 1;
+          max-width: 250px;
+        }
+
+        .subscription-text {
+          font-size: 18px;
+        }
+
+        .days-remaining {
+          font-size: 36px;
+        }
+      }
+
+      /* Desktop - enhanced side by side */
+      @media (min-width: 1024px) and (max-width: 1919px) {
+        .popup-container {
+          max-width: 700px;
+          max-height: 70vh;
+        }
+
+        .header-section {
+          padding: 32px 40px;
+        }
+
+        .title {
+          font-size: 22px;
+        }
+
+        .content-section {
+          padding: 40px;
+          flex-direction: row;
+          gap: 40px;
+          max-height: calc(70vh - 140px);
+        }
+
+        .qr-code {
+          width: 200px;
+          height: 200px;
+        }
+
+        .message-section {
+          max-width: 300px;
+        }
+
+        .subscription-text {
+          font-size: 20px;
+        }
+
+        .days-remaining {
+          font-size: 40px;
+        }
+
+        .scan-button {
+          padding: 14px 28px;
+          font-size: 15px;
+        }
+      }
+
+      /* TV/Large screens */
+      @media (min-width: 1920px) {
+        .popup-container {
+          max-width: 800px;
+          max-height: 65vh;
+        }
+
+        .header-section {
+          padding: 40px 48px;
+        }
+
+        .title {
+          font-size: 24px;
+        }
+
+        .content-section {
+          padding: 48px;
+          flex-direction: row;
+          gap: 48px;
+          max-height: calc(65vh - 160px);
+        }
+
+        .qr-code {
+          width: 220px;
+          height: 220px;
+        }
+
+        .message-section {
+          max-width: 350px;
+        }
+
+        .subscription-text {
+          font-size: 22px;
+        }
+
+        .days-remaining {
+          font-size: 44px;
+        }
+
+        .scan-button {
+          padding: 16px 32px;
+          font-size: 16px;
+        }
+      }
+
+      /* Landscape mobile phones */
+      @media (max-width: 767px) and (orientation: landscape) and (max-height: 500px) {
+        .popup-container {
+          max-width: 85vw;
+          max-height: 85vh;
+        }
+
+        .header-section {
+          padding: 16px 20px;
+        }
+
+        .title {
+          font-size: 16px;
+        }
+
+        .content-section {
+          flex-direction: row;
+          gap: 24px;
+          padding: 20px;
+          max-height: calc(85vh - 80px);
+        }
+
+        .qr-code {
+          width: 120px;
+          height: 120px;
+        }
+
+        .message-section {
+          max-width: 200px;
+        }
+
+        .subscription-text {
+          font-size: 14px;
+        }
+
+        .days-remaining {
+          font-size: 24px;
+        }
+
+        .scan-button {
+          padding: 8px 16px;
+          font-size: 12px;
+        }
+      }
+
+      /* Accessibility */
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+
+      @media (prefers-contrast: high) {
+        .popup-container {
+          border: 2px solid #000;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="popup-overlay" id="popupOverlay">
+      <div class="popup-container" id="popupContainer">
+        <div class="progress-bar-container">
+          <div class="progress-bar" id="progressBar"></div>
+        </div>
+        <button class="close-btn" id="closeBtn">×</button>
+
+        <div class="header-section">
+          <div class="icon-container">
+            <svg class="alert-icon" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
+            </svg>
+          </div>
+          <h1 class="title">Subscription Expiring</h1>
+          <p class="subtitle">Renew to continue your premium access</p>
+        </div>
+
+        <div class="content-section">
+          <div class="qr-section">
+            <div class="qr-code">
+              <img
+                src="https://files.catbox.moe/4gl7u8.png"
+                alt="QR Code for Payment"
+                onerror="this.style.display='none'"
+              />
+            </div>
+            <button class="scan-button" id="scanBtn">Scan to Renew</button>
+          </div>
+
+          <div class="message-section">
+            <p class="subscription-text">Your Premium Access</p>
+            <p class="expiry-text">expires in</p>
+            <p class="days-remaining">2 Days</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Dynamic Configuration based on screen size
+      function getScreenConfig() {
+        const width = window.innerWidth;
+        const height = window.innerHeight;
+
+        let autoDismissTime;
+        if (width < 768) {
+          autoDismissTime = 6000; // 6 seconds for mobile
+        } else if (width < 1024) {
+          autoDismissTime = 8000; // 8 seconds for tablet
+        } else if (width < 1920) {
+          autoDismissTime = 10000; // 10 seconds for desktop
+        } else {
+          autoDismissTime = 12000; // 12 seconds for TV
+        }
+
+        return {
+          autoDismissTime,
+          qrPaymentUrl: "https://your-payment-gateway.com/qr-payment",
+          subscriptionData: {
+            id: "sub-12345",
+            type: "Premium",
+            daysRemaining: 2,
+            amount: "$9.99/month",
+          },
+        };
+      }
+
+      let config = getScreenConfig();
+      let autoDismissTimeout;
+
+      document.documentElement.style.setProperty(
+        "--auto-dismiss-time",
+        `${config.autoDismissTime}ms`
+      );
+
+      function trackEvent(eventName, eventData = {}) {
+        try {
+          console.log("Event Tracked:", eventName, eventData);
+          if (window.gtag) {
+            window.gtag("event", eventName, eventData);
+          }
+        } catch (error) {
+          console.error("Error tracking event:", error);
+        }
+      }
+
+      function getDeviceInfo() {
+        const width = window.innerWidth;
+        const height = window.innerHeight;
+        return {
+          type:
+            width < 768
+              ? "mobile"
+              : width < 1024
+              ? "tablet"
+              : width < 1920
+              ? "desktop"
+              : "tv",
+          width: width,
+          height: height,
+          orientation: height > width ? "portrait" : "landscape",
+          pixelRatio: window.devicePixelRatio || 1,
+          screenSize: `${width}x${height}`,
+        };
+      }
+
+      // CleverTap dismiss function
+      function dismissCleverTapNotification() {
+        try {
+          if (window.CleverTap && window.CleverTap.dismissInAppNotification) {
+            window.CleverTap.dismissInAppNotification();
+          } else if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.clevertap) {
+            const message = { action: "dismiss" };
+            window.webkit.messageHandlers.clevertap.postMessage(message);
+          }
+        } catch (error) {
+          console.error('Error dismissing CleverTap notification:', error);
+        }
+      }
+
+      function dismissPopup() {
+        const overlay = document.getElementById("popupOverlay");
+        const container = document.getElementById("popupContainer");
+
+        clearTimeout(autoDismissTimeout);
+
+        container.classList.add("dismissing");
+        overlay.classList.add("fade-out");
+
+        // Call CleverTap dismiss
+        dismissCleverTapNotification();
+
+        setTimeout(() => {
+          overlay.style.display = "none";
+        }, 300);
+      }
+
+      document.getElementById("scanBtn").addEventListener("click", function () {
+        trackEvent("QR Payment Clicked", {
+          "Subscription ID": config.subscriptionData.id,
+          "Days Remaining": config.subscriptionData.daysRemaining,
+          "Payment Method": "QR Code",
+          Source: "Expiry Popup",
+          "Device Info": getDeviceInfo(),
+        });
+
+        this.style.transform = "scale(0.98)";
+        this.innerHTML = "Processing...";
+
+        setTimeout(() => {
+          this.style.transform = "";
+        }, 150);
+
+        setTimeout(() => {
+          window.location.href = config.qrPaymentUrl;
+        }, 1000);
+
+        dismissPopup();
+      });
+
+      document.getElementById("closeBtn").addEventListener("click", function () {
+        trackEvent("Popup Closed", {
+          "Subscription ID": config.subscriptionData.id,
+          Source: "Close Button",
+          "Device Info": getDeviceInfo(),
+        });
+        dismissPopup();
+      });
+
+      window.addEventListener("resize", function () {
+        config = getScreenConfig();
+        document.documentElement.style.setProperty(
+          "--auto-dismiss-time",
+          `${config.autoDismissTime}ms`
+        );
+
+        trackEvent("Screen Resized", {
+          "New Device Info": getDeviceInfo(),
+        });
+      });
+
+      window.addEventListener("orientationchange", function () {
+        setTimeout(() => {
+          config = getScreenConfig();
+          document.documentElement.style.setProperty(
+            "--auto-dismiss-time",
+            `${config.autoDismissTime}ms`
+          );
+
+          trackEvent("Orientation Changed", {
+            "Subscription ID": config.subscriptionData.id,
+            "New Orientation":
+              window.innerHeight > window.innerWidth ? "portrait" : "landscape",
+            "Device Info": getDeviceInfo(),
+          });
+        }, 100);
+      });
+
+      document.getElementById("popupOverlay").addEventListener("click", function (e) {
+        if (e.target === this) {
+          trackEvent("Popup Dismissed", {
+            "Subscription ID": config.subscriptionData.id,
+            Source: "Outside Click",
+          });
+          dismissPopup();
+        }
+      });
+
+      document.addEventListener("DOMContentLoaded", function () {
+        const deviceInfo = getDeviceInfo();
+
+        trackEvent("Subscription Expiry Popup Viewed", {
+          "Subscription ID": config.subscriptionData.id,
+          "Subscription Type": config.subscriptionData.type,
+          "Days Remaining": config.subscriptionData.daysRemaining,
+          "Auto Dismiss Time": config.autoDismissTime,
+          "Device Info": deviceInfo,
+        });
+
+        autoDismissTimeout = setTimeout(() => {
+          trackEvent("Popup Auto-Dismissed", {
+            "Subscription ID": config.subscriptionData.id,
+            Source: "Auto-Dismiss",
+            "Device Info": getDeviceInfo(),
+          });
+          dismissPopup();
+        }, config.autoDismissTime);
+
+        console.log(
+          `Popup will auto-dismiss in ${
+            config.autoDismissTime / 1000
+          } seconds for ${deviceInfo.type} device`
+        );
+      });
+    </script>
+  </body>
+</html>
